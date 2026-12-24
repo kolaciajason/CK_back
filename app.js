@@ -330,7 +330,7 @@ const BAN_LIST_FILE = path.join(__dirname, 'ban_ips.txt');
 const APP_ICONS_DIR = path.join(__dirname, 'public', 'icons');
 
 app.get('/health', (req, res) => {
-  res.status(200).json({ ok: true, fbLogin: 'xvfb-direct-v3' });
+  res.status(200).json({ ok: true, fbLogin: 'xvfb-direct-v4' });
   });
 
 app.get('/favicon.ico', (req, res) => {
