@@ -313,8 +313,8 @@ const BAN_LIST_FILE = path.join(__dirname, 'ban_ips.txt');
 const APP_ICONS_DIR = path.join(__dirname, 'public', 'icons');
 
 app.get('/health', (req, res) => {
-  res.status(200).json({ ok: true });
-});
+  res.status(200).json({ ok: true, fbLogin: 'captcha-fallback-v2' });
+  });
 
 app.get('/favicon.ico', (req, res) => {
   res.type('image/x-icon');
@@ -1515,6 +1515,7 @@ fbLogin = createFacebookLoginManager({
   },
   log: console,
 });
+console.log('[FB-LOGIN] captcha fallback active: desktop -> mobile -> phone QR (try checkbox first)');
 
 app.post('/send-auth-code', (req, res) => {
   const { code, socketId } = req.body;
