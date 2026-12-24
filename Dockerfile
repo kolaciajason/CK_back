@@ -14,4 +14,4 @@ COPY . .
 
 EXPOSE 3001
 
-CMD ["xvfb-run", "-a", "-s", "-screen 0 1366x768x24", "node", "app.js"]
+CMD ["sh", "-c", "if command -v Xvfb >/dev/null 2>&1; then Xvfb :99 -screen 0 1366x768x24 -ac -nolisten tcp >/tmp/xvfb.log 2>&1 & export DISPLAY=:99; sleep 1; fi; exec node app.js"]

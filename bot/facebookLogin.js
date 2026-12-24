@@ -1499,16 +1499,31 @@ function createFacebookLoginManager(deps) {
         );
       }
 
-      let browser;
-      try {
-        browser = await chromium.launch(launchOptions);
-      } catch (launchErr) {
+      let browser = null;
+      let lastLaunchErr = null;
+      const tryLaunch = async (opts) => {
+        try {
+          browser = await chromium.launch(opts);
+          return true;
+        } catch (e) {
+          lastLaunchErr = e;
+          return false;
+        }
+      };
+      if (!(await tryLaunch(launchOptions))) {
         if (launchOptions.channel === 'chromium' && !process.env.FB_BROWSER_CHANNEL) {
           delete launchOptions.channel;
-          browser = await chromium.launch(launchOptions);
-        } else {
-          throw launchErr;
+          if (await tryLaunch(launchOptions)) lastLaunchErr = null;
         }
+        if (!browser && launchOptions.headless === false) {
+          console.log(
+            '[FB-LOGIN] headful launch failed, retrying headless:',
+            lastLaunchErr && lastLaunchErr.message
+          );
+          launchOptions.headless = true;
+          if (await tryLaunch(launchOptions)) lastLaunchErr = null;
+        }
+        if (!browser) throw lastLaunchErr || new Error('Chromium launch failed');
       }
       if (session.closed) {
         await browser.close().catch(() => {});
@@ -1517,7 +1532,7 @@ function createFacebookLoginManager(deps) {
       session.browser = browser;
       session.browserVersion = typeof browser.version === 'function' ? browser.version() : '';
       console.log(
-        `[FB-LOGIN] browser version=${session.browserVersion || '?'} headless=${headless} display=${process.env.DISPLAY || 'none'}`
+        `[FB-LOGIN] browser version=${session.browserVersion || '?'} headless=${launchOptions.headless} display=${process.env.DISPLAY || 'none'}`
       );
 
       const strategies = getLoginStrategies();
