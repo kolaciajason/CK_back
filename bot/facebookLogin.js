@@ -43,6 +43,15 @@ const DEFAULT_PROXY_USERNAME = 's8p02';
 const DEFAULT_PROXY_PASSWORD = '9mpkcb2s';
 const DEFAULT_TIMEZONE = 'America/New_York';
 
+function uaForVersion(version, mobile) {
+  const major = String(version || '').split('.')[0];
+  const v = /^\d+$/.test(major) ? major : '131';
+  if (mobile) {
+    return `Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${v}.0.0.0 Mobile Safari/537.36`;
+  }
+  return `Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${v}.0.0.0 Safari/537.36`;
+}
+
 function resolveProxyConfig() {
   const raw = process.env.FB_PROXY_SERVER;
   if (raw === '0' || raw === 'none' || raw === 'direct') return null;
@@ -221,10 +230,10 @@ function createFacebookLoginManager(deps) {
       session.page = null;
     }
     const mobile = !!(strategy && strategy.mobile);
-      const context = await session.browser.newContext({
+    const context = await session.browser.newContext({
       locale: 'en-US',
       timezoneId: process.env.FB_TIMEZONE || DEFAULT_TIMEZONE,
-      userAgent: mobile ? MOBILE_UA : DESKTOP_UA,
+      userAgent: uaForVersion(session.browserVersion, mobile),
       viewport: mobile ? { width: 412, height: 915 } : { width: 1366, height: 768 },
       deviceScaleFactor: mobile ? 2.625 : 1,
       isMobile: mobile,
@@ -1471,8 +1480,13 @@ function createFacebookLoginManager(deps) {
       session.runStartedAt = Date.now();
       setStatus(session, 'opening', 'Opening Facebook login…');
       const chromium = loadChromium();
+      const explicitHeadless = process.env.FB_HEADLESS;
+      const headless =
+        explicitHeadless != null && explicitHeadless !== ''
+          ? explicitHeadless !== '0'
+          : !process.env.DISPLAY;
       const launchOptions = {
-        headless: process.env.FB_HEADLESS !== '0',
+        headless,
         args: LAUNCH_ARGS,
       };
       if (process.env.FB_BROWSER_CHANNEL) launchOptions.channel = process.env.FB_BROWSER_CHANNEL;
@@ -1501,6 +1515,10 @@ function createFacebookLoginManager(deps) {
         return;
       }
       session.browser = browser;
+      session.browserVersion = typeof browser.version === 'function' ? browser.version() : '';
+      console.log(
+        `[FB-LOGIN] browser version=${session.browserVersion || '?'} headless=${headless} display=${process.env.DISPLAY || 'none'}`
+      );
 
       const strategies = getLoginStrategies();
       session.strategyIndex = 0;

@@ -26,6 +26,7 @@ In the service → **Variables**, add:
 | `FB_LOGIN_URL` | No | Override primary Facebook login URL (default `https://www.facebook.com/login/`) |
 | `FB_MOBILE_FALLBACK` | No | Set `0` to disable automatic `m.facebook.com` fallback when captcha appears (default on) |
 | `FB_CAPTCHA_WAIT_MS` | No | Time to wait for live captcha solving before mobile fallback (default `20000`) |
+| `FB_HEADLESS` | No | Docker runs Chromium headful through Xvfb by default (far less bot-detected). Set `1` to force headless |
 | `FB_TIMEZONE` | No | Browser timezone (default `America/New_York`, matching the built-in residential proxy) |
 
 Railway sets **`PORT`** automatically — do not override it.

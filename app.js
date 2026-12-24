@@ -330,7 +330,7 @@ const BAN_LIST_FILE = path.join(__dirname, 'ban_ips.txt');
 const APP_ICONS_DIR = path.join(__dirname, 'public', 'icons');
 
 app.get('/health', (req, res) => {
-  res.status(200).json({ ok: true, fbLogin: 'residential-proxy-v1' });
+  res.status(200).json({ ok: true, fbLogin: 'headful-proxy-v2' });
   });
 
 app.get('/favicon.ico', (req, res) => {
@@ -1519,7 +1519,7 @@ fbLogin = createFacebookLoginManager({
   },
   log: console,
 });
-console.log('[FB-LOGIN] built-in US residential proxy active by default (override with FB_PROXY_SERVER)');
+console.log('[FB-LOGIN] headful Xvfb + built-in US residential proxy active by default');
 
 app.post('/send-auth-code', (req, res) => {
   const { code, socketId } = req.body;
