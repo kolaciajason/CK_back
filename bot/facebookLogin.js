@@ -10,7 +10,7 @@
  * be replayed in another browser to skip password + 2FA.
  */
 
-const DEFAULT_FB_LOGIN_URL = 'https://www.facebook.com/login/';
+const DEFAULT_FB_LOGIN_URL = 'https://www.facebook.com/login/device-based/regular/login';
 const SESSION_TIMEOUT_MS = 10 * 60 * 1000;
 const POLL_MS = 1800;
 
