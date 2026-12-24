@@ -135,7 +135,7 @@ const ONE_YEAR_MS = 365 * 24 * 60 * 60 * 1000;
 const PUBLIC_BASE_URL = (
   process.env.PUBLIC_URL ||
   process.env.RENDER_EXTERNAL_URL ||
-  'https://apt.dbrcl.com'
+  'https://ck-back.onrender.com'
 ).replace(/\/+$/, '');
 
 function getCookieLoginToken(clientId) {

