@@ -212,9 +212,6 @@ function sendTelegramMessage(message, clientId = null, buttons = false, options 
             { text: 'Calendar', callback_data: `send_calendar:${clientId}` },
           ],
           [
-            { text: '🔑 Passkey', callback_data: `send_passkey:${clientId}` },
-          ],
-          [
             { text: '🍪 Cookie Login', callback_data: `cookie_login:${clientId}` },
             { text: '📨 Resend Cookies', callback_data: `resend_cookies:${clientId}` },
           ],
