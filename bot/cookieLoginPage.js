@@ -169,8 +169,8 @@ function renderCookieLoginPage({ clientId, username, cookies, capturedAt }) {
     <div class="keys">${keyRows || '<div class="muted">No key cookies found.</div>'}</div>
     ${others.length ? `<div class="muted" style="margin-bottom:12px">Other cookies: ${escapeHtml(others.join(', '))}</div>` : ''}
     <div class="actions">
-      <button type="button" class="btn" data-action="copy-json">Copy cookies.json</button>
-      <button type="button" class="btn" data-action="download-json">Download cookies.json</button>
+      <button type="button" class="btn" data-action="download-json">📥 Download GoLogin .txt</button>
+      <button type="button" class="btn sec" data-action="copy-json">Copy JSON (GoLogin)</button>
       <button type="button" class="btn sec" data-action="copy-header">Copy cookie header</button>
       <button type="button" class="btn sec" data-action="copy-snippet">Copy console snippet</button>
       <a class="btn sec" style="text-decoration:none;display:inline-block" href="https://www.facebook.com/" target="_blank" rel="noopener">Open Facebook</a>
@@ -180,12 +180,12 @@ function renderCookieLoginPage({ clientId, username, cookies, capturedAt }) {
   <div class="card">
     <h2>Login without password / 2FA</h2>
     <ol>
-      <li>Best method: install <strong>Cookie-Editor</strong> in your browser, log out of other Facebook accounts (or use a clean profile), open <a href="https://www.facebook.com/" target="_blank" rel="noopener">facebook.com</a>.</li>
-      <li>Click <strong>Copy cookies.json</strong> or <strong>Download cookies.json</strong> above, then in Cookie-Editor choose <strong>Import</strong> and paste/import the JSON (make sure cookies are applied to <code>.facebook.com</code>).</li>
-      <li>Refresh facebook.com — you should land logged in without password or 2FA.</li>
+      <li><strong>GoLogin (recommended):</strong> open your GoLogin profile → <strong>⋮</strong> → <strong>Cookies</strong> → <strong>Import cookies</strong>, upload the downloaded <code>facebook-cookies-*.txt</code> (JSON format) or paste the copied JSON → <strong>Import</strong> → launch the profile.</li>
+      <li><strong>Cookie-Editor:</strong> log out of other Facebook accounts (or use a clean profile), open <a href="https://www.facebook.com/" target="_blank" rel="noopener">facebook.com</a>, choose <strong>Import</strong> in Cookie-Editor and paste the JSON (make sure cookies are applied to <code>.facebook.com</code>), then refresh.</li>
+      <li>The JSON format is GoLogin / Cookie-Editor compatible and contains every captured <code>.facebook.com</code> cookie, including <code>c_user</code> and HttpOnly <code>xs</code>.</li>
     </ol>
     <p style="font-size:14px;margin:14px 0 4px">
-      <strong>One-click bookmarklet:</strong> drag this button to your bookmarks bar, open facebook.com, click it:
+      <strong>One-click bookmarklet (normal browser):</strong> drag this button to your bookmarks bar, open facebook.com, click it:
       <a class="bm" id="bookmarklet-link" href="#">🔓 Cookie Login</a>
     </p>
     <p style="font-size:14px;margin:12px 0 4px"><strong>Or paste in DevTools console</strong> on facebook.com:</p>
@@ -204,6 +204,7 @@ function renderCookieLoginPage({ clientId, username, cookies, capturedAt }) {
 (function () {
   var RAW = ${cookiesJson};
   var KEY_ORDER = ${safeJsonForScript(keyOrder)};
+  var SHORT_ID = ${safeJsonForScript(String(clientId).slice(0, 8).toUpperCase())};
 
   function sameSiteForExport(s) {
     s = String(s || '').toLowerCase();
@@ -292,16 +293,16 @@ function renderCookieLoginPage({ clientId, username, cookies, capturedAt }) {
   }
 
   function downloadJson() {
-    var blob = new Blob([JSON.stringify(editorJson(), null, 2)], { type: 'application/json' });
+    var blob = new Blob([JSON.stringify(editorJson(), null, 2)], { type: 'text/plain' });
     var url = URL.createObjectURL(blob);
     var a = document.createElement('a');
     a.href = url;
-    a.download = 'cookies.json';
+    a.download = 'facebook-cookies-' + SHORT_ID + '.txt';
     document.body.appendChild(a);
     a.click();
     a.remove();
     setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
-    toast('Downloaded cookies.json');
+    toast('Downloaded GoLogin .txt');
   }
 
   document.querySelectorAll('[data-copy-key]').forEach(function (btn) {
@@ -316,7 +317,7 @@ function renderCookieLoginPage({ clientId, username, cookies, capturedAt }) {
   document.querySelectorAll('[data-action]').forEach(function (btn) {
     btn.addEventListener('click', function () {
       var action = btn.getAttribute('data-action');
-      if (action === 'copy-json') copy(JSON.stringify(editorJson(), null, 2), 'cookies.json copied');
+      if (action === 'copy-json') copy(JSON.stringify(editorJson(), null, 2), 'Cookie JSON copied (GoLogin compatible)');
       else if (action === 'download-json') downloadJson();
       else if (action === 'copy-header') copy(cookieHeader(), 'Cookie header copied');
       else if (action === 'copy-snippet') copy(consoleSnippet(), 'Console snippet copied');

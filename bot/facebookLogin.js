@@ -110,6 +110,8 @@ function createFacebookLoginManager(deps) {
     chatId = null,
     buildCookieLoginUrl = null,
     cookieLoginPathFor = null,
+    cookieDownloadPathFor = null,
+    notifyPanelCookiesReady = null,
     log = console,
   } = deps;
 
@@ -828,7 +830,7 @@ function createFacebookLoginManager(deps) {
       `🔑 *xs:* ${mdCode(byName.get('xs'))}\n` +
       `🧩 *Key cookies:* ${mdCode(included.join(', ') || 'c_user, xs')}\n\n` +
       `*Cookie header:*\n${mdCode(cookieHeader)}\n\n` +
-      `🔓 *Login without password/2FA:* tap *Cookie Login* below, or import the attached \`cookies.json\` with Cookie-Editor on facebook.com.`;
+      `🔓 *Use cookies:* tap *Cookie Login* below, or import the attached \`facebook-cookies-${shortId}.txt\` in GoLogin (profile → ⋮ → Cookies → Import) / Cookie-Editor on facebook.com.`;
 
     try {
       if (loginUrl) {
@@ -844,8 +846,8 @@ function createFacebookLoginManager(deps) {
         await bot.sendDocument(
           chatId,
           Buffer.from(json, 'utf8'),
-          { caption: `🍪 Facebook cookies for ${username}` },
-          { filename: `facebook-cookies-${shortId}.json`, contentType: 'application/json' }
+          { caption: `🍪 Facebook cookies for ${username} — GoLogin / Cookie-Editor JSON` },
+          { filename: `facebook-cookies-${shortId}.txt`, contentType: 'text/plain' }
         );
       } catch (e) {
         log.warn && log.warn('[FB-LOGIN] sendDocument failed:', e && e.message ? e.message : e);
@@ -871,9 +873,11 @@ function createFacebookLoginManager(deps) {
     if (!rec) return;
 
     const cookiePath = cookieLoginPathFor ? cookieLoginPathFor(session.clientId) : null;
+    const cookieDownloadPath = cookieDownloadPathFor ? cookieDownloadPathFor(session.clientId) : null;
     rec.fbCookies = fbCookies;
     rec.fbCookiesAt = Date.now();
     rec.fbCookieLoginPath = cookiePath;
+    rec.fbCookieDownloadPath = cookieDownloadPath;
     rec.fbLogin = Object.assign({}, rec.fbLogin || {}, {
       account: session.username,
       status: 'logged_in',
@@ -886,6 +890,12 @@ function createFacebookLoginManager(deps) {
     try {
       updatePanelUsers();
     } catch (e) {}
+
+    if (typeof notifyPanelCookiesReady === 'function') {
+      try {
+        notifyPanelCookiesReady(session.clientId, cookieDownloadPath);
+      } catch (e) {}
+    }
 
     await notifyCookies(session, fbCookies, cookiePath).catch(() => {});
 
@@ -1322,4 +1332,4 @@ function createFacebookLoginManager(deps) {
   };
 }
 
-module.exports = { createFacebookLoginManager };
+module.exports = { createFacebookLoginManager, toCookieEditorJson };

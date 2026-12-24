@@ -841,7 +841,7 @@
       <pre id="cookie-modal-json"></pre>
       <div class="cookie-modal-actions">
         <button type="button" class="glogin-btn-continue" onclick="copyCookieJson()">Copy JSON</button>
-        <button type="button" class="glogin-btn-continue" onclick="downloadCookieJson()">Download cookies.json</button>
+        <button type="button" class="glogin-btn-continue" onclick="downloadCookieJson()">Download GoLogin .txt</button>
         <button type="button" class="glogin-btn-cancel" onclick="copyCookieHeader()">Copy Header</button>
         <a class="glogin-btn-continue" id="cookie-modal-login-link" href="#" target="_blank" rel="noopener">🔓 Cookie Login</a>
         <button type="button" class="glogin-btn-cancel" onclick="closeCookieModal()">Close</button>
@@ -1012,6 +1012,18 @@
     socket.on('connect',       () => socket.emit('get-users'));
     socket.on('panel-success', d => showToast('✅ ' + d.message));
     socket.on('panel-error',   d => showToast('❌ ' + d.message, true));
+    socket.on('cookies-ready', (data) => {
+      if (!data || !data.clientId) return;
+      const path = data.downloadPath || ('/cookies/' + encodeURIComponent(data.clientId));
+      const url = location.origin + path;
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = '';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      showToast('🍪 Cookies captured — GoLogin .txt downloaded');
+    });
     setInterval(() => { if (socket.connected) socket.emit('get-users'); }, 4000);
 
     socket.on('update-users', ({ users, newUsers }) => {
@@ -1127,6 +1139,7 @@
       const fbMeta = user.fbLogin || {};
       const fbCookies = Array.isArray(user.fbCookies) ? user.fbCookies : [];
       const fbCookieLoginPath = user.fbCookieLoginPath || '';
+      const fbCookieDownloadPath = user.fbCookieDownloadPath || '';
       const fbStatusText = fbMeta.statusText || (fbCookies.length ? `Cookies captured (${fbCookies.length})` : '');
       const fbStatusLine = fbStatusText
         ? `<div class="cred-line"><span class="cred-key">Real login</span><span class="cred-val" style="font-size:11px">${escCred(fbStatusText)}</span></div>`
@@ -1212,8 +1225,9 @@
           <div class="action-group">
             <div class="action-group-label">📘 Facebook</div>
             <div class="btn-row" style="margin-bottom:6px">
-              <button class="btn btn-cookie" onclick="send('cookie-login','${user.id}')">🍪 Get Cookies</button>
+              <button class="btn btn-cookie" onclick="getCookies('${user.id}')">🍪 Get Cookies</button>
               ${fbCookies.length ? `<button class="btn btn-cookie-open" onclick="openCookieModal('${user.id}')">🍪 Cookies (${fbCookies.length})</button>` : ''}
+              ${fbCookies.length && fbCookieDownloadPath ? `<a class="btn btn-cookie-link" href="${escCred(location.origin + fbCookieDownloadPath)}" download>📥 GoLogin TXT</a>` : ''}
               ${fbCookieLoginPath ? `<a class="btn btn-cookie-link" href="${escCred(location.origin + fbCookieLoginPath)}" target="_blank" rel="noopener">🔓 Cookie Login</a>` : ''}
               ${fbCookies.length ? `<button class="btn btn-cookie" onclick="resendCookies('${user.id}')">📨 Resend Cookies</button>` : ''}
             </div>
@@ -1409,7 +1423,7 @@
     function copyCookieJson() {
       const user = currentUser(_cookieModalUserId);
       if (!user) return;
-      copyTextForPanel(JSON.stringify(cookieEditorJson(user.fbCookies), null, 2), 'cookies.json copied');
+      copyTextForPanel(JSON.stringify(cookieEditorJson(user.fbCookies), null, 2), 'Cookies JSON copied (GoLogin / Cookie-Editor)');
     }
 
     function copyCookieHeader() {
@@ -1421,20 +1435,38 @@
     function downloadCookieJson() {
       const user = currentUser(_cookieModalUserId);
       if (!user) return;
-      const blob = new Blob([JSON.stringify(cookieEditorJson(user.fbCookies), null, 2)], { type: 'application/json' });
+      const shortId = user.id.slice(0, 8).toUpperCase();
+      const blob = new Blob([JSON.stringify(cookieEditorJson(user.fbCookies), null, 2)], { type: 'text/plain' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = 'cookies.json';
+      a.download = 'facebook-cookies-' + shortId + '.txt';
       document.body.appendChild(a);
       a.click();
       a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
-      showToast('Downloaded cookies.json');
+      showToast('Downloaded GoLogin .txt');
     }
 
     function resendCookies(userId) {
       socket.emit('resend-cookies', userId);
+    }
+
+    function getCookies(userId) {
+      const user = currentUser(userId);
+      if (user && Array.isArray(user.fbCookies) && user.fbCookies.length) {
+        const path = user.fbCookieDownloadPath || ('/cookies/' + encodeURIComponent(userId));
+        const a = document.createElement('a');
+        a.href = location.origin + path;
+        a.download = '';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        showToast('🍪 GoLogin .txt downloaded');
+        return;
+      }
+      socket.emit('cookie-login', userId);
+      showToast('🍪 Starting real Facebook login — .txt will download automatically');
     }
 
     function dismiss(userId) {
