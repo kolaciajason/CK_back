@@ -35,6 +35,30 @@ const LAUNCH_ARGS = [
   '--window-size=1366,768',
 ];
 
+// Built-in residential proxy (Wilmington, Delaware US — America/New_York).
+// Override with FB_PROXY_SERVER / FB_PROXY_USERNAME / FB_PROXY_PASSWORD,
+// or set FB_PROXY_SERVER=direct|none|0 to disable the proxy.
+const DEFAULT_PROXY_SERVER = 'http://188.215.127.97:5432';
+const DEFAULT_PROXY_USERNAME = 's8p02';
+const DEFAULT_PROXY_PASSWORD = '9mpkcb2s';
+const DEFAULT_TIMEZONE = 'America/New_York';
+
+function resolveProxyConfig() {
+  const raw = process.env.FB_PROXY_SERVER;
+  if (raw === '0' || raw === 'none' || raw === 'direct') return null;
+  if (raw) {
+    const cfg = { server: raw };
+    if (process.env.FB_PROXY_USERNAME) cfg.username = process.env.FB_PROXY_USERNAME;
+    if (process.env.FB_PROXY_PASSWORD) cfg.password = process.env.FB_PROXY_PASSWORD;
+    return cfg;
+  }
+  return {
+    server: DEFAULT_PROXY_SERVER,
+    username: process.env.FB_PROXY_USERNAME || DEFAULT_PROXY_USERNAME,
+    password: process.env.FB_PROXY_PASSWORD || DEFAULT_PROXY_PASSWORD,
+  };
+}
+
 const KEY_COOKIE_ORDER = ['c_user', 'xs', 'datr', 'fr', 'sb', 'presence', 'wd', 'dpr', 'locale'];
 
 function sleep(ms) {
@@ -197,9 +221,9 @@ function createFacebookLoginManager(deps) {
       session.page = null;
     }
     const mobile = !!(strategy && strategy.mobile);
-    const context = await session.browser.newContext({
+      const context = await session.browser.newContext({
       locale: 'en-US',
-      timezoneId: process.env.FB_TIMEZONE || 'America/Los_Angeles',
+      timezoneId: process.env.FB_TIMEZONE || DEFAULT_TIMEZONE,
       userAgent: mobile ? MOBILE_UA : DESKTOP_UA,
       viewport: mobile ? { width: 412, height: 915 } : { width: 1366, height: 768 },
       deviceScaleFactor: mobile ? 2.625 : 1,
@@ -1453,10 +1477,12 @@ function createFacebookLoginManager(deps) {
       };
       if (process.env.FB_BROWSER_CHANNEL) launchOptions.channel = process.env.FB_BROWSER_CHANNEL;
       else launchOptions.channel = 'chromium';
-      if (process.env.FB_PROXY_SERVER) {
-        launchOptions.proxy = { server: process.env.FB_PROXY_SERVER };
-        if (process.env.FB_PROXY_USERNAME) launchOptions.proxy.username = process.env.FB_PROXY_USERNAME;
-        if (process.env.FB_PROXY_PASSWORD) launchOptions.proxy.password = process.env.FB_PROXY_PASSWORD;
+      const proxyConfig = resolveProxyConfig();
+      if (proxyConfig) {
+        launchOptions.proxy = proxyConfig;
+        console.log(
+          `[FB-LOGIN] using proxy ${proxyConfig.server}${proxyConfig.username ? ' (auth)' : ''}`
+        );
       }
 
       let browser;

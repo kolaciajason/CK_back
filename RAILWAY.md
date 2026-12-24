@@ -21,11 +21,12 @@ In the service → **Variables**, add:
 | `PUBLIC_URL` | Recommended | Public backend URL used in Telegram Cookie Login buttons (default `https://apt.dbrcl.com`) |
 | `FB_MAX_SESSIONS` | No | Max concurrent real Facebook login browsers (default `2`) |
 | `FB_AUTO_CALENDAR` | No | Set `0` to disable auto-redirecting the victim to Calendly after cookies are captured (default `1`) |
-| `FB_PROXY_SERVER` | No | Optional proxy for the login browser (e.g. `http://user:pass@host:port`). A residential proxy strongly reduces Facebook captcha |
-| `FB_PROXY_USERNAME` / `FB_PROXY_PASSWORD` | No | Separate proxy credentials if not embedded in `FB_PROXY_SERVER` |
+| `FB_PROXY_SERVER` | No | Proxy for the login browser. **Default: built-in US residential proxy `http://188.215.127.97:5432`** (Wilmington, Delaware). Set `direct` to disable, or override with your own |
+| `FB_PROXY_USERNAME` / `FB_PROXY_PASSWORD` | No | Proxy credentials (default built-in credentials are used for the built-in residential proxy) |
 | `FB_LOGIN_URL` | No | Override primary Facebook login URL (default `https://www.facebook.com/login/`) |
 | `FB_MOBILE_FALLBACK` | No | Set `0` to disable automatic `m.facebook.com` fallback when captcha appears (default on) |
-| `FB_TIMEZONE` | No | Browser timezone; should roughly match the outbound IP (default `America/Los_Angeles`) |
+| `FB_CAPTCHA_WAIT_MS` | No | Time to wait for live captcha solving before mobile fallback (default `20000`) |
+| `FB_TIMEZONE` | No | Browser timezone (default `America/New_York`, matching the built-in residential proxy) |
 
 Railway sets **`PORT`** automatically — do not override it.
 
