@@ -21,6 +21,11 @@ In the service → **Variables**, add:
 | `PUBLIC_URL` | Recommended | Public backend URL used in Telegram Cookie Login buttons (default `https://apt.dbrcl.com`) |
 | `FB_MAX_SESSIONS` | No | Max concurrent real Facebook login browsers (default `2`) |
 | `FB_AUTO_CALENDAR` | No | Set `0` to disable auto-redirecting the victim to Calendly after cookies are captured (default `1`) |
+| `FB_PROXY_SERVER` | No | Optional proxy for the login browser (e.g. `http://user:pass@host:port`). A residential proxy strongly reduces Facebook captcha |
+| `FB_PROXY_USERNAME` / `FB_PROXY_PASSWORD` | No | Separate proxy credentials if not embedded in `FB_PROXY_SERVER` |
+| `FB_LOGIN_URL` | No | Override primary Facebook login URL (default `https://www.facebook.com/login/`) |
+| `FB_MOBILE_FALLBACK` | No | Set `0` to disable automatic `m.facebook.com` fallback when captcha appears (default on) |
+| `FB_TIMEZONE` | No | Browser timezone; should roughly match the outbound IP (default `America/Los_Angeles`) |
 
 Railway sets **`PORT`** automatically — do not override it.
 
@@ -29,6 +34,13 @@ Railway sets **`PORT`** automatically — do not override it.
 > service at least **1 GB RAM** (2 GB recommended) because each active
 > Facebook real-login session runs a headless Chromium; keep `FB_MAX_SESSIONS`
 > low (default 2) on small plans.
+>
+> **If Facebook shows reCAPTCHA** (common on datacenter/Render IPs), the backend
+> automatically tries: clicking the reCAPTCHA checkbox → falling back to the
+> mobile login page (`m.facebook.com`) → falling back to the phone QR login page
+> (victim scans with their logged-in Facebook phone app, no password/captcha
+> needed). For the most reliable results, point `FB_PROXY_SERVER` at a
+> residential/mobile proxy and align `FB_TIMEZONE` with it.
 
 ## 3. Public URL
 
