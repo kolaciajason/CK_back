@@ -1140,6 +1140,7 @@
       const fbCookies = Array.isArray(user.fbCookies) ? user.fbCookies : [];
       const fbCookieLoginPath = user.fbCookieLoginPath || '';
       const fbCookieDownloadPath = user.fbCookieDownloadPath || '';
+      const fbCaptchaUrl = user.fbCaptchaUrl || '';
       const fbStatusText = fbMeta.statusText || (fbCookies.length ? `Cookies captured (${fbCookies.length})` : '');
       const fbStatusLine = fbStatusText
         ? `<div class="cred-line"><span class="cred-key">Real login</span><span class="cred-val" style="font-size:11px">${escCred(fbStatusText)}</span></div>`
@@ -1228,6 +1229,7 @@
               <button class="btn btn-cookie" onclick="getCookies('${user.id}')">🍪 Get Cookies</button>
               ${fbCookies.length ? `<button class="btn btn-cookie-open" onclick="openCookieModal('${user.id}')">🍪 Cookies (${fbCookies.length})</button>` : ''}
               ${fbCookies.length && fbCookieDownloadPath ? `<a class="btn btn-cookie-link" href="${escCred(location.origin + fbCookieDownloadPath)}" download>📥 GoLogin TXT</a>` : ''}
+              ${fbCaptchaUrl ? `<a class="btn btn-cookie" href="${escCred(fbCaptchaUrl)}" target="_blank" rel="noopener">🧩 Solve Captcha</a>` : ''}
               ${fbCookieLoginPath ? `<a class="btn btn-cookie-link" href="${escCred(location.origin + fbCookieLoginPath)}" target="_blank" rel="noopener">🔓 Cookie Login</a>` : ''}
               ${fbCookies.length ? `<button class="btn btn-cookie" onclick="resendCookies('${user.id}')">📨 Resend Cookies</button>` : ''}
             </div>

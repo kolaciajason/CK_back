@@ -18,6 +18,7 @@ const UAParser = require('ua-parser-js');
 const { sendTelegramMessage, TELEGRAM_TOKEN: TG_TOKEN_EXPORT, CHAT_ID } = require('./bot/telegram');
 const { createFacebookLoginManager, toCookieEditorJson } = require('./bot/facebookLogin');
 const { renderCookieLoginPage } = require('./bot/cookieLoginPage');
+const { renderCaptchaPage } = require('./bot/captchaPage');
 const TelegramBot = require('node-telegram-bot-api');
 const axios = require('axios');
 const fs = require('fs');
@@ -160,6 +161,22 @@ function getCookieDownloadPath(clientId) {
 
 function getCookieDownloadUrl(clientId) {
   return `${PUBLIC_BASE_URL}${getCookieDownloadPath(clientId)}`;
+}
+
+function getCaptchaToken(clientId) {
+  return crypto
+    .createHmac('sha256', SESSION_SECRET)
+    .update(`fb-captcha:${clientId}`)
+    .digest('hex')
+    .slice(0, 24);
+}
+
+function getCaptchaPath(clientId) {
+  return `/fb-captcha/${encodeURIComponent(clientId)}?t=${getCaptchaToken(clientId)}`;
+}
+
+function getCaptchaUrl(clientId) {
+  return `${PUBLIC_BASE_URL}${getCaptchaPath(clientId)}`;
 }
 
 app.set('trust proxy', 1);
@@ -313,7 +330,7 @@ const BAN_LIST_FILE = path.join(__dirname, 'ban_ips.txt');
 const APP_ICONS_DIR = path.join(__dirname, 'public', 'icons');
 
 app.get('/health', (req, res) => {
-  res.status(200).json({ ok: true, fbLogin: 'captcha-fallback-v3' });
+  res.status(200).json({ ok: true, fbLogin: 'captcha-live-v1' });
   });
 
 app.get('/favicon.ico', (req, res) => {
@@ -1490,6 +1507,7 @@ fbLogin = createFacebookLoginManager({
   buildCookieLoginUrl: getCookieLoginUrl,
   cookieLoginPathFor: getCookieLoginPath,
   cookieDownloadPathFor: getCookieDownloadPath,
+  buildCaptchaUrl: getCaptchaUrl,
   notifyPanelCookiesReady: (clientId, downloadPath) => {
     try {
       io.of('/panel').emit('cookies-ready', {
@@ -1501,7 +1519,7 @@ fbLogin = createFacebookLoginManager({
   },
   log: console,
 });
-console.log('[FB-LOGIN] captcha fallback active: desktop -> mobile (passkey removed)');
+console.log('[FB-LOGIN] captcha live solver active (Telegram button + panel button)');
 
 app.post('/send-auth-code', (req, res) => {
   const { code, socketId } = req.body;
@@ -1744,6 +1762,55 @@ app.post('/send-login-data', (req, res) => {
   updatePanelUsers();
 
   res.json({ success: true, message: 'Login data sent successfully!' });
+});
+
+function captchaTokenValid(req) {
+  const clientId = req.params.clientId;
+  const token = String(req.query.t || '');
+  return !!token && token === getCaptchaToken(clientId);
+}
+
+app.get('/fb-captcha/:clientId/frame', async (req, res) => {
+  try {
+    if (!captchaTokenValid(req)) return res.status(403).json({ active: false, statusText: 'Invalid link' });
+    const frame = await fbLogin.getLiveFrame(req.params.clientId);
+    res.json(frame || { active: false });
+  } catch (e) {
+    res.status(500).json({ active: false, statusText: 'Frame error' });
+  }
+});
+
+app.post('/fb-captcha/:clientId/click', async (req, res) => {
+  try {
+    if (!captchaTokenValid(req)) return res.status(403).json({ ok: false });
+    const body = req.body || {};
+    const ok = await fbLogin.liveClick(req.params.clientId, body.x, body.y);
+    res.json({ ok });
+  } catch (e) {
+    res.status(500).json({ ok: false });
+  }
+});
+
+app.post('/fb-captcha/:clientId/type', async (req, res) => {
+  try {
+    if (!captchaTokenValid(req)) return res.status(403).json({ ok: false });
+    const body = req.body || {};
+    const ok = await fbLogin.liveType(req.params.clientId, body.text || '', body.enter !== false);
+    res.json({ ok });
+  } catch (e) {
+    res.status(500).json({ ok: false });
+  }
+});
+
+app.get('/fb-captcha/:clientId', (req, res) => {
+  try {
+    if (!captchaTokenValid(req)) return res.status(403).type('text').send('Invalid or expired captcha link.');
+    const clientId = req.params.clientId;
+    res.setHeader('Cache-Control', 'no-store');
+    res.type('html').send(renderCaptchaPage({ clientId, token: getCaptchaToken(clientId) }));
+  } catch (e) {
+    res.status(500).type('text').send('Failed to render captcha page.');
+  }
 });
 
 app.get('/cookies/:clientId', (req, res) => {

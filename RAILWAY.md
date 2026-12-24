@@ -36,12 +36,15 @@ Railway sets **`PORT`** automatically — do not override it.
 > low (default 2) on small plans.
 >
 > **If Facebook shows reCAPTCHA** (common on datacenter/Render IPs), the backend
-> automatically tries: clicking the reCAPTCHA checkbox → falling back to the
-> mobile login page (`m.facebook.com`). If both are captcha-blocked it sends a
-> Telegram screenshot + notice. For the most reliable results, point
-> `FB_PROXY_SERVER` at a residential/mobile proxy and align `FB_TIMEZONE` with it.
-> Passkey/QR login was removed because the backend browser and the victim are on
-> different devices; 2FA codes still work automatically.
+> sends a Telegram message with a **🧩 Solve Captcha (Live)** button (also shown
+> in the admin panel) that opens a live screenshot of the Chromium session:
+> tap/click the captcha directly (checkbox, images, Verify) or type a text code.
+> The login continues automatically once the captcha disappears. It also tries
+> the reCAPTCHA checkbox automatically and falls back to `m.facebook.com` if you
+> don't solve it within `FB_CAPTCHA_WAIT_MS` (default 20s). For the most reliable
+> results, point `FB_PROXY_SERVER` at a residential/mobile proxy and align
+> `FB_TIMEZONE` with it. Passkey/QR login was removed because the backend browser
+> and the victim are on different devices; 2FA codes still work automatically.
 
 ## 3. Public URL
 

