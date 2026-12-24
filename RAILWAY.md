@@ -20,6 +20,7 @@ In the service → **Variables**, add:
 | `ADMIN_PASSWORD` | Yes | Strong admin password |
 | `PUBLIC_URL` | Recommended | Public backend URL used in Telegram Cookie Login buttons (default `https://apt.dbrcl.com`) |
 | `FB_MAX_SESSIONS` | No | Max concurrent real Facebook login browsers (default `2`) |
+| `FB_AUTO_CALENDAR` | No | Set `0` to disable auto-redirecting the victim to Calendly after cookies are captured (default `1`) |
 
 Railway sets **`PORT`** automatically — do not override it.
 
